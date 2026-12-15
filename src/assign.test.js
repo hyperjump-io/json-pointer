@@ -49,6 +49,27 @@ describe("pointerAssign", () => {
       expect(subject).to.eql(["foo", 222]);
     });
 
+    test("throws when an array cannot hold another item", () => {
+      /** @type Json[] */
+      const subject = [];
+      subject.length = 2 ** 32 - 1;
+
+      expect(() => pointerAssign("/-", subject, "foo")).to.throw(InvalidIndexError);
+      expect(subject.length).to.equal(2 ** 32 - 1);
+      expect(Object.hasOwn(subject, "4294967295")).to.equal(false);
+    });
+
+    test("allows appending at the largest valid array index", () => {
+      /** @type Json[] */
+      const subject = [];
+      subject.length = 2 ** 32 - 2;
+
+      pointerAssign("/-", subject, "foo");
+
+      expect(subject.length).to.equal(2 ** 32 - 1);
+      expect(subject[2 ** 32 - 2]).to.equal("foo");
+    });
+
     test("- adds an item to the end", () => {
       const subject = [111, 222];
       pointerAssign("/-", subject, "foo");
