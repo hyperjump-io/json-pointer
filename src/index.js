@@ -194,8 +194,9 @@ const _set = (segments, subject, value, index = 0) => {
     return value;
   }
 
-  const copy = shallowCopy(container(segments, index, subject));
-  const key = keyOf(segments, index, copy);
+  const parent = container(segments, index, subject);
+  const key = keyOf(segments, index, parent, index === segments.length - 1);
+  const copy = shallowCopy(parent);
   const current = isOwn(copy, key) ? /** @type API.JsonObject */ (copy)[key] : undefined;
   define(copy, key, _set(segments, current, value, index + 1));
 
@@ -209,7 +210,7 @@ const _assign = (segments, subject, value) => {
   }
 
   const parent = walkToParent(segments, subject);
-  define(parent, keyOf(segments, segments.length - 1, parent), value);
+  define(parent, keyOf(segments, segments.length - 1, parent, true), value);
 };
 
 /**
@@ -300,13 +301,13 @@ const container = (segments, index, value) => {
  * The key the segment at `index` names in `parent`. In an array, it has to be an index or `-`, which is the
  * position after the last item.
  *
- * @type (segments: API.PointerSegments, index: number, parent: Container) => string | number
+ * @type (segments: API.PointerSegments, index: number, parent: Container, writing?: boolean) => string | number
  */
-const keyOf = (segments, index, parent) => {
+const keyOf = (segments, index, parent, writing = false) => {
   const segment = segments[index];
   if (!Array.isArray(parent)) {
     return segment;
-  } else if (segment === "-") {
+  } else if (segment === "-" && (!writing || parent.length <= MAX_INDEX)) {
     return parent.length;
   } else if (isIndex(segment)) {
     return Number(segment);

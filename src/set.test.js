@@ -65,6 +65,22 @@ describe("pointerSet", () => {
       expect(pointerSet("/2", [111, 222], "foo")).to.eql([111, 222, "foo"]);
     });
 
+    test("rejects appending to a full array before copying", () => {
+      /** @type Json[] */
+      const subject = [];
+      subject.length = 2 ** 32 - 1;
+
+      Object.defineProperty(subject, "slice", {
+        value: () => {
+          throw Error("The array should not be copied");
+        }
+      });
+
+      expect(() => pointerSet("/-", subject, "foo")).to.throw(InvalidIndexError);
+      expect(subject.length).to.equal(2 ** 32 - 1);
+      expect(Object.hasOwn(subject, "4294967295")).to.equal(false);
+    });
+
     test("- adds an item to the end", () => {
       expect(pointerSet("/-", [111, 222], "foo")).to.eql([111, 222, "foo"]);
     });
