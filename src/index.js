@@ -187,20 +187,31 @@ const _get = (segments, subject) => {
 /**
  * `value` is undefined only when it's left out, which sets `undefined`, like JavaScript does.
  *
- * @type (segments: API.PointerSegments, subject: API.Json | undefined, value: API.Json | undefined, index?: number) => API.Json | undefined
+ * @type (segments: API.PointerSegments, subject: API.Json | undefined, value: API.Json | undefined) => API.Json | undefined
  */
-const _set = (segments, subject, value, index = 0) => {
-  if (index === segments.length) {
+const _set = (segments, subject, value) => {
+  if (segments.length === 0) {
     return value;
   }
 
-  const parent = container(segments, index, subject);
-  const key = keyOf(segments, index, parent);
-  const copy = shallowCopy(parent);
-  const current = isOwn(copy, key) ? /** @type API.JsonObject */ (copy)[key] : undefined;
-  define(copy, key, _set(segments, current, value, index + 1));
+  const parent = container(segments, 0, subject);
+  let key = keyOf(segments, 0, parent);
+  const root = shallowCopy(parent);
+  let copy = root;
 
-  return copy;
+  for (let index = 0; index < segments.length - 1; index++) {
+    const current = isOwn(copy, key) ? /** @type API.JsonObject */ (copy)[key] : undefined;
+    const nextParent = container(segments, index + 1, current);
+    const nextKey = keyOf(segments, index + 1, nextParent);
+    const next = shallowCopy(nextParent);
+
+    define(copy, key, next);
+    copy = next;
+    key = nextKey;
+  }
+
+  define(copy, key, value);
+  return root;
 };
 
 /** @type (segments: API.PointerSegments, subject: API.Json | undefined, value: API.Json | undefined) => void */
@@ -216,35 +227,49 @@ const _assign = (segments, subject, value) => {
 /**
  * Returns `subject` itself when there's nothing to remove, so callers can tell nothing changed with `===`.
  *
- * @type (segments: API.PointerSegments, subject: API.Json | undefined, index?: number) => API.Json | undefined
+ * @type (segments: API.PointerSegments, subject: API.Json | undefined) => API.Json | undefined
  */
-const _unset = (segments, subject, index = 0) => {
+const _unset = (segments, subject) => {
   if (segments.length === 0) {
     return undefined;
   }
 
-  const parent = container(segments, index, subject);
-  const key = keyOf(segments, index, parent);
+  /** @type {{ parent: Container, key: string | number }[]} */
+  const path = [];
 
-  if (index === segments.length - 1) {
-    if (!isOwn(parent, key)) {
-      return parent;
-    }
+  let current = subject;
+  const last = segments.length - 1;
 
+  for (let index = 0; index < last; index++) {
+    const parent = container(segments, index, current);
+    const key = keyOf(segments, index, parent);
+
+    path.push({ parent, key });
+
+    current = isOwn(parent, key)
+      ? /** @type API.JsonObject */ (parent)[key]
+      : undefined;
+  }
+
+  const parent = container(segments, last, current);
+  const key = keyOf(segments, last, parent);
+
+  if (!isOwn(parent, key)) {
+    return subject;
+  }
+
+  let result = shallowCopy(parent);
+  delete (/** @type API.JsonObject */ (result))[key];
+
+  for (let index = path.length - 1; index >= 0; index--) {
+    const { parent, key } = path[index];
     const copy = shallowCopy(parent);
-    delete (/** @type API.JsonObject */ (copy))[key];
-    return copy;
+
+    define(copy, key, result);
+    result = copy;
   }
 
-  const current = isOwn(parent, key) ? /** @type API.JsonObject */ (parent)[key] : undefined;
-  const unset = _unset(segments, current, index + 1);
-  if (unset === current) {
-    return parent;
-  }
-
-  const copy = shallowCopy(parent);
-  define(copy, key, unset);
-  return copy;
+  return result;
 };
 
 /** @type (segments: API.PointerSegments, subject: API.Json | undefined) => void */
