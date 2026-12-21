@@ -87,6 +87,8 @@ more.languages; // ["English", "French", "Greek"]
 Use `-` to add items. If you set an index past the end, the array gets
 empty slots before it. A segment that isn't an index or `-`, like
 `/languages/first`, throws, because an array in JSON can have only items.
+Setting `-` in a full array, with 4,294,967,295 items, throws too, because
+there's no room for another item.
 
 Removing an item doesn't move the items after it. The array keeps its
 length, with an empty slot where the item was. `JSON.stringify` writes an
@@ -150,4 +152,4 @@ These functions throw the following errors:
 | --- | --- |
 | `InvalidPointerError` | The pointer isn't valid. If you pass only a pointer, the function throws it right away, before there's a subject. For more information, see [Invalid pointers](pointers.md#invalid-pointers). |
 | `NotAContainerError` | A segment before the last doesn't lead to an object or an array. Like the error from `pointerGet`, it says where the function stopped. For more information, see [Errors](get-values.md#errors) in Get values. |
-| `InvalidIndexError` | A segment that steps into an array isn't an index or `-` |
+| `InvalidIndexError` | A segment that steps into an array isn't an index or `-`, or it's `-` and the array is full |

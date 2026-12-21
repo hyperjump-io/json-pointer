@@ -28,8 +28,8 @@ These follow JavaScript (see
 - Removing an item leaves a hole and doesn't move the items after it.
 - Removing `-` removes nothing.
 
-A segment that isn't an index or `-` throws (see
-[Pointers](pointers.md#array-indexes)).
+A segment that isn't an index or `-` throws, and so does `-` in a full
+array (see [Pointers](pointers.md#array-indexes)).
 
 ## `__proto__`
 

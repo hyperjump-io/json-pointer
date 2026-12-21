@@ -81,6 +81,10 @@ describe("pointerRemove", () => {
       expect(() => pointerRemove("/01", [111, 222])).to.throw(InvalidIndexError);
       expect(() => pointerRemove("/foo", [111, 222])).to.throw(InvalidIndexError);
     });
+
+    test("- throws for a full array", () => {
+      expect(() => pointerRemove("/-", new Array(2 ** 32 - 1))).to.throw(InvalidIndexError);
+    });
   });
 
   describe("__proto__", () => {

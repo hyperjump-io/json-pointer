@@ -77,6 +77,9 @@ there, so `pointerGet` returns `undefined` for it. You use `-` to add an
 item. For more information, see [Arrays](change-values.md#arrays) in Change
 values.
 
+An array can hold at most 4,294,967,295 items. A full array has no position
+after the last item, so `-` throws an `InvalidIndexError` for it.
+
 Any other segment, like `/01` or `/name`, throws an `InvalidIndexError`. An
 array in JSON has only items, so there's nothing else for a segment to
 name.
@@ -89,7 +92,7 @@ name.
 | --- | --- |
 | `InvalidPointerError` | The pointer isn't valid. `pointerGet(pointer)` throws it too, before there's a subject. For more information, see [Invalid pointers](pointers.md#invalid-pointers). |
 | `NotAContainerError` | A segment before the last doesn't lead to an object or an array |
-| `InvalidIndexError` | A segment that steps into an array isn't an index or `-` |
+| `InvalidIndexError` | A segment that steps into an array isn't an index or `-`, or it's `-` and the array is full |
 
 `NotAContainerError` and `InvalidIndexError` extend `TypeError`. They have
 the `pointer`, the `location` where `pointerGet` stopped, and the `segment`

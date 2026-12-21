@@ -7,7 +7,7 @@ instead of by its message.
 | --- | --- | --- | --- |
 | `InvalidPointerError` | `Error` | `pointer` | The pointer is invalid (see [Pointers](pointers.md#parsing-and-validating)) |
 | `NotAContainerError` | `TypeError` | `pointer`, `location`, `segment` | A segment before the last doesn't lead to an object or an array |
-| `InvalidIndexError` | `TypeError` | `pointer`, `location`, `segment` | A segment applied to an array isn't an index or `-` (see [Pointers](pointers.md#array-indexes)) |
+| `InvalidIndexError` | `TypeError` | `pointer`, `location`, `segment` | A segment applied to an array isn't an index or `-`, or it's `-` and the array is full (see [Pointers](pointers.md#array-indexes)) |
 
 `pointer` is the pointer that was given, `location` is the pointer to the
 value the segment was applied to, and `segment` is the segment, unescaped.
