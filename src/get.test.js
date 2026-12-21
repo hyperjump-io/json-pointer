@@ -101,6 +101,10 @@ describe("pointerGet", () => {
       expect(pointerGet("/-", array)).to.equal(undefined);
     });
 
+    test("- throws for a full array", () => {
+      expect(() => pointerGet("/-", new Array(2 ** 32 - 1))).to.throw(InvalidIndexError);
+    });
+
     test("the largest index", () => {
       expect(pointerGet("/4294967294", array)).to.equal(undefined);
     });

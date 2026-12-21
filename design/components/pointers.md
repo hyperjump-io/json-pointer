@@ -60,5 +60,18 @@ array indexes. A larger number is an ordinary property in JavaScript, which
 segment applied to an array throws (see
 [Don't lose data silently](../principles/dont-lose-data.md)).
 
+A full array, with `2**32 - 1` items, has no position after the last item,
+so `-` throws for it, like `/4294967295` does. Setting `-` would otherwise
+make the ordinary property `4294967295`. It throws for every operation, not
+only for setting, so the rule is the same as for an index that's too
+large.
+
 v1 used `parseInt`, so `/01`, `/1x`, and `/ 1` were all item 1, `/foo`
 was `NaN`, and `set` wrote a `"NaN"` property onto the array.
+
+### Rejected
+
+- **Throwing for a full array only when setting.** `pointerGet` would
+  keep returning `undefined` for `-`, but `keyOf` would need a flag saying
+  whether it's setting, and `-` would behave differently from
+  `/4294967295`.

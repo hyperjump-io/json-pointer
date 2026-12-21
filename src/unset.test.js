@@ -85,6 +85,10 @@ describe("pointerUnset", () => {
       expect(() => pointerUnset("/01", [111, 222])).to.throw(InvalidIndexError);
       expect(() => pointerUnset("/foo", [111, 222])).to.throw(InvalidIndexError);
     });
+
+    test("- throws for a full array", () => {
+      expect(() => pointerUnset("/-", new Array(2 ** 32 - 1))).to.throw(InvalidIndexError);
+    });
   });
 
   describe("__proto__", () => {

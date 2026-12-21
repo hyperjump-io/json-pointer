@@ -195,7 +195,7 @@ const _set = (segments, subject, value, index = 0) => {
   }
 
   const parent = container(segments, index, subject);
-  const key = keyOf(segments, index, parent, index === segments.length - 1);
+  const key = keyOf(segments, index, parent);
   const copy = shallowCopy(parent);
   const current = isOwn(copy, key) ? /** @type API.JsonObject */ (copy)[key] : undefined;
   define(copy, key, _set(segments, current, value, index + 1));
@@ -210,7 +210,7 @@ const _assign = (segments, subject, value) => {
   }
 
   const parent = walkToParent(segments, subject);
-  define(parent, keyOf(segments, segments.length - 1, parent, true), value);
+  define(parent, keyOf(segments, segments.length - 1, parent), value);
 };
 
 /**
@@ -299,15 +299,15 @@ const container = (segments, index, value) => {
 
 /**
  * The key the segment at `index` names in `parent`. In an array, it has to be an index or `-`, which is the
- * position after the last item.
+ * position after the last item. A full array has no position after the last item, so `-` throws for it.
  *
- * @type (segments: API.PointerSegments, index: number, parent: Container, writing?: boolean) => string | number
+ * @type (segments: API.PointerSegments, index: number, parent: Container) => string | number
  */
-const keyOf = (segments, index, parent, writing = false) => {
+const keyOf = (segments, index, parent) => {
   const segment = segments[index];
   if (!Array.isArray(parent)) {
     return segment;
-  } else if (segment === "-" && (!writing || parent.length <= MAX_INDEX)) {
+  } else if (segment === "-" && parent.length <= MAX_INDEX) {
     return parent.length;
   } else if (isIndex(segment)) {
     return Number(segment);
